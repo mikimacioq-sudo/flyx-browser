@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Flyx Browser
+GenericName=Web Browser
+Comment=Ultra-Lightweight Autonomous Web Browser with Tab Hibernation
+Exec=flyx-browser %U
+Icon=flyx-browser
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+StartupNotify=true
+StartupWMClass=flyx_browser.py

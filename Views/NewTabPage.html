@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nowa karta - Flyx Browser</title>
+    <style>
+        :root {
+            --bg-primary: #0a0e14;
+            --bg-secondary: #121824;
+            --bg-card: rgba(26, 35, 50, 0.7);
+            --accent-cyan: #00f2fe;
+            --accent-green: #00ff87;
+            --text-main: #f0f4f8;
+            --text-muted: #8292a2;
+            --border: rgba(0, 242, 254, 0.15);
+            --border-hover: rgba(0, 242, 254, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(0, 242, 254, 0.08) 0%, transparent 60%),
+                radial-gradient(circle at 80% 80%, rgba(0, 255, 135, 0.05) 0%, transparent 40%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 860px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 8px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.35);
+        }
+
+        .logo-icon svg {
+            width: 28px;
+            height: 28px;
+            fill: #060b11;
+        }
+
+        .logo-text {
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #ffffff 30%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 32px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            width: 100%;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-val {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .stat-val.green {
+            color: var(--accent-green);
+        }
+
+        .search-box {
+            width: 100%;
+            position: relative;
+            margin-bottom: 36px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 56px 16px 22px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            font-size: 16px;
+            color: #fff;
+            outline: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
+            background: #151d2c;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-green));
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .search-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: #060b11;
+        }
+
+        .shortcuts-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 14px;
+            width: 100%;
+            margin-bottom: 36px;
+        }
+
+        .shortcut {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        .shortcut:hover {
+            border-color: var(--accent-cyan);
+            background: #172133;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+        }
+
+        .shortcut-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .shortcut-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .shortcut:hover .shortcut-name {
+            color: #fff;
+        }
+
+        .features-pill {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .badge {
+            background: rgba(0, 242, 254, 0.08);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge.green {
+            background: rgba(0, 255, 135, 0.08);
+            border-color: rgba(0, 255, 135, 0.2);
+            color: var(--accent-green);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo-wrap">
+            <img src="../Assets/logo.png" alt="Flyx Browser Logo" style="width: 54px; height: 54px; border-radius: 14px; box-shadow: 0 0 25px rgba(0, 242, 254, 0.45); object-fit: cover;" />
+            <div class="logo-text">FLYX BROWSER</div>
+        </div>
+        <div class="subtitle">Ultra-Lightweight Autonomous Web Browser</div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">
+                    <span>⚡ Silnik Eco</span>
+                </div>
+                <div class="stat-val green" id="ecoStatus">Aktywny</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">
+                    <span>🛡️ Zapora Bloatware</span>
+                </div>
+                <div class="stat-val" id="shieldStatus">Włączona</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">
+                    <span>💤 Uśpienie kart</span>
+                </div>
+                <div class="stat-val green" id="sleepStatus">0 MB w tle</div>
+            </div>
+        </div>
+
+        <div class="search-box">
+            <form id="searchForm" onsubmit="handleSearch(event)">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="search-input" 
+                    placeholder="Wpisz adres URL lub szukaj w DuckDuckGo Lite (0 kB JS)..." 
+                    autofocus 
+                    autocomplete="off"
+                />
+                <button type="submit" class="search-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+        <div class="shortcuts-grid">
+            <a href="https://lite.duckduckgo.com/lite" class="shortcut">
+                <div class="shortcut-icon" style="color: #de5833;">🦆</div>
+                <div class="shortcut-name">DDG Lite</div>
+            </a>
+            <a href="https://google.com" class="shortcut">
+                <div class="shortcut-icon" style="color: #4285F4;">G</div>
+                <div class="shortcut-name">Google</div>
+            </a>
+            <a href="https://youtube.com" class="shortcut">
+                <div class="shortcut-icon" style="color: #FF0000;">▶</div>
+                <div class="shortcut-name">YouTube</div>
+            </a>
+            <a href="https://github.com" class="shortcut">
+                <div class="shortcut-icon" style="color: #ffffff;">🐙</div>
+                <div class="shortcut-name">GitHub</div>
+            </a>
+            <a href="https://reddit.com" class="shortcut">
+                <div class="shortcut-icon" style="color: #FF4500;">👽</div>
+                <div class="shortcut-name">Reddit</div>
+            </a>
+            <a href="https://wikipedia.org" class="shortcut">
+                <div class="shortcut-icon" style="color: #90a4ae;">W</div>
+                <div class="shortcut-name">Wikipedia</div>
+            </a>
+        </div>
+
+        <div class="features-pill">
+            <div class="badge green">🦆 DuckDuckGo Lite (Zero JS)</div>
+            <div class="badge green">✨ Wirtualizacja kart: 0 MB</div>
+            <div class="badge">🧹 Czyszczenie RAM: Ctrl+M</div>
+            <div class="badge">📊 Menedżer: Ctrl+Shift+E</div>
+        </div>
+    </div>
+
+    <script>
+        function handleSearch(e) {
+            e.preventDefault();
+            const input = document.getElementById('searchInput');
+            let q = input.value.trim();
+            if (!q) return;
+
+            if (q.includes('.') && !q.includes(' ') && !q.startsWith('http://') && !q.startsWith('https://')) {
+                q = 'https://' + q;
+            } else if (!q.startsWith('http://') && !q.startsWith('https://')) {
+                q = 'https://lite.duckduckgo.com/lite/?q=' + encodeURIComponent(q);
+            }
+
+            window.location.href = q;
+        }
+    </script>
+</body>
+</html>
