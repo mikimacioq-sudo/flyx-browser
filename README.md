@@ -1,64 +1,68 @@
-# ⚡ Flyx Browser — Ultra-Lightweight Autonomous Web Browser
+# ⚡ Flyx Browser
 
-**Flyx Browser** to wyspecjalizowana, ultra-lekka przeglądarka internetowa nowej generacji zaprojektowana z myślą o **minimalnym zużyciu pamięci RAM i procesora (CPU)** oraz **zaawansowanej, natywnej kontroli procesów otwartych kart**.
+> **Ultra-Lightweight Autonomous Web Browser for Linux & Windows**
 
-Tradycyjne przeglądarki (Chrome, Edge, Brave, Opera) zużywają od kilkuset megabajtów do nawet kilku gigabajtów RAM-u już przy kilkunastu kartach. **Flyx Browser** rozwiązuje ten problem na poziomie architektury systemowej.
+Flyx Browser to specjalistyczna, nowoczesna przeglądarka internetowa stworzona z myślą o minimalnym zużyciu pamięci RAM oraz zaawansowanej kontroli otwartych procesów i kart.
 
 ---
 
-## 🚀 Główne Cechy i Innowacje Flyx Browser
+## 🌟 Główne Funkcje
 
-### 1. 💤 Architektura Wirtualizacji i Głębokiego Uśpienia Kart (0 MB RAM)
-* Karta, która nie jest aktywnie używana przez określony czas (np. 30 sek w trybie Ultra, 2 min w trybie Eco), przechodzi w tryb **Deep Hibernation**.
-* Jej stan (URL, pozycja, tytuł) jest zabezpieczony, a silnik renderujący zostaje całkowicie **zamrożony lub zniszczony**. Karta w tle zużywa **0 MB RAM**!
-* Po ponownym kliknięciu na kartę, następuje natychmiastowe wznowienie.
-* **Możesz mieć otwarte 50 lub 100 kart**, a przeglądarka zużyje tylko tyle pamięci, ile 1–2 aktywne karty (zamiast 6–10 GB!).
-* Karty odtwarzające dźwięk/muzykę (np. YouTube, podcasty) są inteligentnie wykrywane i **nigdy nie są usypiane w tle**.
+- **Wirtualizacja i Uśpienie Kart (Tab Hibernation)**: Nieaktywne karty w tle przechodzą w stan uśpienia, uwalniając pamięć do 0 MB. Po kliknięciu w kartę jej stan zostaje natychmiast przywrócony.
+- **Domyślna wyszukiwarka DuckDuckGo Lite**: Wyszukiwanie oparte na lekkim HTML (0 kB JavaScript), co pozwala załadować wyniki w ułamku sekundy i zaoszczędzić dziesiątki megabajtów pamięci.
+- **Flyx Shield**: Wbudowana ochrona na poziomie sieciowym, odcinająca ciężkie skrypty analityczne i elementy reklamowe przed alokacją pamięci.
+- **Wbudowany Menedżer Zadań (`Ctrl + Shift + E`)**: Podgląd zużycia RAM i CPU per proces oraz karty, z możliwością uśpienia, oczyszczenia pamięci (Trim) lub zakończenia zawieszonego procesu.
+- **Natywne oczyszczanie RAM (`Ctrl + M`)**: Błyskawiczne zwalnianie nieużywanych stron pamięci z powrotem do systemu operacyjnego.
+- **Ochrona odtwarzania multimediów**: Karty odtwarzające dźwięk lub wideo w tle nie są automatycznie usypiane.
 
-### 2. ⚡ Natywne Oczyszczanie Pamięci (Deep Memory Optimizer)
-* Wykorzystuje niskopoziomowe wywołania Win32 API (`EmptyWorkingSet`, `SetProcessWorkingSetSize`) w połączeniu z wymuszonym odśmiecaniem silnika V8 JavaScript.
-* Jednym kliknięciem przycisku **`🧹 Oczyść RAM`** lub skrótem klawiszowym **`Ctrl + M`** przeglądarka natychmiast uwalnia dziesiątki/setki megabajtów nieużywanych stron pamięci z powrotem do systemu operacyjnego.
+---
 
-### 3. 🛡️ Flyx Shield — Wbudowana Zapora Bloatware & Ad-Block
-* Znaczna część obciążenia pamięci na współczesnych stronach pochodzi z ciężkich skryptów śledzących, koparek kryptowalut, pikseli analitycznych i reklam wideo.
-* **Flyx Shield** przechwytuje zapytania na poziomie sieciowym zanim silnik w ogóle zaalokuje dla nich pamięć i przetworzy drzewo DOM.
-* Efekt: **3–5x szybsze ładowanie stron i 50–70% mniejsze zużycie pamięci** na ciężkich portalach.
+## 💻 Uruchomienie i Instalacja
 
-### 4. 📊 Wbudowany Menedżer Zadań i Kontroli Procesów (`Ctrl + Shift + E`)
-* Zintegrowany, wysuwany boczny panel kontroli procesów w czasie rzeczywistym:
-  * Monitorowanie zużycia RAM (Working Set) i CPU (%) z podziałem na powłokę UI, silnik główny, akcelerację GPU i poszczególne karty.
-  * Porównanie oszczędności względem standardowego Chrome.
-  * Przyciski natychmiastowej reakcji dla każdego procesu:
-    * ⚡ **Trim**: Natychmiastowe wyczyszczenie pamięci podręcznej danego procesu.
-    * 💤 **Hibernate**: Wymuszenie uśpienia karty.
-    * 🛑 **Kill**: Błyskawiczne ubicie zawieszonego procesu renderera bez zamykania całej przeglądarki.
+### System Windows (10 / 11)
 
-### 5. 🌿 Profile Energetyczne (Eco Modes)
-* 🌿 **Zrównoważony (Balanced)**: Automatyczne uśpienie po 2 minutach, tło o niskim priorytecie pamięciowym.
-* ⚡ **Ultra-Eco**: Uśpienie już po 30 sekundach, agresywna utylizacja instancji WebView, ultra-rygorystyczny limit pamięci V8.
-* 🚀 **Maksymalna Wydajność (Performance)**: Wyłączone automatyczne usypianie, priorytet dla gier i ciężkich aplikacji webowych.
+1. Uruchom plik `Uruchom_Flyx.bat` lub wyszukaj `Flyx Browser` w menu Start systemu Windows.
+2. Aby skompilować projekt ze źródeł:
+   ```bash
+   dotnet publish -c Release -r win-x64 --self-contained false -o publish
+   ```
+
+### System Linux (Ubuntu, Debian, Fedora, Arch)
+
+Flyx Browser zawiera natywną implementację opartą o silnik WebKitGTK:
+
+1. Przejdź do katalogu `linux/` i uruchom instalator:
+   ```bash
+   cd linux
+   chmod +x install.sh
+   sudo ./install.sh
+   ```
+2. Po instalacji uruchom przeglądarkę poleceniem:
+   ```bash
+   flyx-browser
+   ```
 
 ---
 
 ## ⌨️ Skróty Klawiszowe
 
-| Skrót | Akcja |
+| Skrót | Działanie |
 |---|---|
-| **`Ctrl + T`** | Otwórz nową kartę |
-| **`Ctrl + W`** | Zamknij aktualną kartę |
-| **`Ctrl + M`** | **Głębokie oczyszczenie RAM (Deep Clean)** |
-| **`Ctrl + H`** | **Natychmiastowe uśpienie bieżącej karty** |
-| **`Ctrl + Shift + E`** | **Otwórz / Zamknij Menedżer Procesów Flyx** |
-| **`Ctrl + L`** | Zaznacz pasek adresu URL |
-| **`F5`** | Odśwież stronę |
-| **Środkowy klik myszy** na karcie | Szybkie zamknięcie karty |
+| `Ctrl + T` | Nowa karta |
+| `Ctrl + W` | Zamknięcie bieżącej karty |
+| `Ctrl + M` | Błyskawiczne oczyszczenie pamięci RAM |
+| `Ctrl + H` | Natychmiastowe uśpienie bieżącej karty |
+| `Ctrl + Shift + E` | Otwórz / Zamknij Menedżer Zadań Flyx |
+| `Ctrl + L` | Zaznacz pasek adresu URL |
+| `F5` | Odświeżenie strony |
 
 ---
 
-## 📂 Jak Uruchomić?
+## 📂 Struktura Projektu
 
-1. Wystarczy uruchomić plik **`Uruchom_Flyx.bat`** lub wejść do katalogu `publish\` i dwukrotnie kliknąć **`FlyxBrowser.exe`**.
-2. Aby skompilować ponownie ze źródeł:
-   ```bash
-   dotnet build -c Release
-   ```
+- `Assets/` - Logo i ikony aplikacji
+- `Models/` - Modele kart, procesów i profili energetycznych
+- `Services/` - Logika uśpienia, menedżera pamięci, zaporu Flyx Shield i nadzorcy procesów
+- `Views/` - Strona startowa nowej karty (Speed Dial)
+- `linux/` - Natywna implementacja dla systemów Linux (WebKitGTK, skrót .desktop, instalator)
+- `MainWindow.xaml` / `MainWindow.xaml.cs` - Interfejs graficzny dla systemu Windows
