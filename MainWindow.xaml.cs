@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using FlyxBrowser.Models;
 using FlyxBrowser.Services;
@@ -20,7 +21,9 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        App.Log("MainWindow constructor start");
         InitializeComponent();
+        LoadBrandIcons();
 
         _shield = new FlyxShield();
         _supervisor = new ProcessSupervisor();
@@ -57,13 +60,64 @@ public partial class MainWindow : Window
         };
 
         Loaded += OnWindowLoaded;
+        App.Log("MainWindow constructor end");
+    }
+
+    private void LoadBrandIcons()
+    {
+        try
+        {
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            string logoPath = Path.Combine(baseDir, "Assets", "logo.png");
+            if (File.Exists(logoPath))
+            {
+                var bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.UriSource = new Uri(logoPath, UriKind.Absolute);
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.EndInit();
+                Icon = bmp;
+                BrandLogoImage.Source = bmp;
+            }
+            else
+            {
+                string icoPath = Path.Combine(baseDir, "Assets", "flyx.ico");
+                if (File.Exists(icoPath))
+                {
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.UriSource = new Uri(icoPath, UriKind.Absolute);
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.EndInit();
+                    Icon = bmp;
+                }
+            }
+        }
+        catch
+        {
+            // Failsafe: never crash on icon loading
+        }
     }
 
     private async void OnWindowLoaded(object sender, RoutedEventArgs e)
     {
-        // Create initial tab
-        await _tabManager.CreateTabAsync("flyx://newtab", selectNow: true);
-        UpdateEcoButtonText();
+        App.Log("OnWindowLoaded start");
+        try
+        {
+            await _tabManager.CreateTabAsync("flyx://newtab", selectNow: true, container: WebContainerGrid);
+            UpdateEcoButtonText();
+            App.Log("OnWindowLoaded finished successfully");
+        }
+        catch (Exception ex)
+        {
+            App.Log($"OnWindowLoaded exception: {ex}");
+        }
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        App.Log("MainWindow.OnClosed called");
+        base.OnClosed(e);
     }
 
     private void OnTabCreated(FlyxTab tab)
@@ -127,28 +181,35 @@ public partial class MainWindow : Window
 
     private void OnStatsTick(object? sender, EventArgs e)
     {
-        _supervisor.Refresh(_tabManager.Tabs);
-
-        // Update top-bar pill
-        LiveRamText.Text = $"{_supervisor.TotalRamMb:F0} MB";
-        LiveCpuText.Text = $"{_supervisor.TotalCpuPercent:F1}%";
-
-        // Update Task Manager Panel if visible
-        if (TaskManagerPanel.Visibility == Visibility.Visible)
+        try
         {
-            TmTotalRamText.Text = $"{_supervisor.TotalRamMb:F1} MB";
-            TmTotalCpuText.Text = $"{_supervisor.TotalCpuPercent:F1}%";
+            _supervisor.Refresh(_tabManager.Tabs);
 
-            double estimatedChromeUsage = 180 + (_tabManager.Tabs.Count * 130);
-            double savingsPercent = Math.Max(10, Math.Min(88, ((estimatedChromeUsage - _supervisor.TotalRamMb) / estimatedChromeUsage) * 100));
-            TmSavingsText.Text = $"~{savingsPercent:F0}% ({Math.Max(0, estimatedChromeUsage - _supervisor.TotalRamMb):F0} MB)";
+            // Update top-bar pill
+            LiveRamText.Text = $"{_supervisor.TotalRamMb:F0} MB";
+            LiveCpuText.Text = $"{_supervisor.TotalCpuPercent:F1}%";
 
-            TmBlockedText.Text = $"{_shield.BlockedRequestsCount} req";
-            ProcessList.ItemsSource = null;
-            ProcessList.ItemsSource = _supervisor.CurrentProcesses;
+            // Update Task Manager Panel if visible
+            if (TaskManagerPanel.Visibility == Visibility.Visible)
+            {
+                TmTotalRamText.Text = $"{_supervisor.TotalRamMb:F1} MB";
+                TmTotalCpuText.Text = $"{_supervisor.TotalCpuPercent:F1}%";
+
+                double estimatedChromeUsage = 180 + (_tabManager.Tabs.Count * 130);
+                double savingsPercent = Math.Max(10, Math.Min(88, ((estimatedChromeUsage - _supervisor.TotalRamMb) / estimatedChromeUsage) * 100));
+                TmSavingsText.Text = $"~{savingsPercent:F0}% ({Math.Max(0, estimatedChromeUsage - _supervisor.TotalRamMb):F0} MB)";
+
+                TmBlockedText.Text = $"{_shield.BlockedRequestsCount} req";
+                ProcessList.ItemsSource = null;
+                ProcessList.ItemsSource = _supervisor.CurrentProcesses;
+            }
+
+            ShieldCounterText.Text = _shield.BlockedRequestsCount.ToString();
         }
-
-        ShieldCounterText.Text = _shield.BlockedRequestsCount.ToString();
+        catch (Exception ex)
+        {
+            App.Log($"OnStatsTick exception: {ex.Message}");
+        }
     }
 
     // ================= NAVIGATION HANDLERS =================

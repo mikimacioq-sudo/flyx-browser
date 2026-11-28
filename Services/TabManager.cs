@@ -46,6 +46,7 @@ public class TabManager
     {
         if (Environment != null) return;
 
+        App.Log("InitializeEnvironmentAsync starting...");
         string userDataFolder = Path.Combine(
             System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData),
             "FlyxBrowser",
@@ -58,7 +59,6 @@ public class TabManager
         {
             AdditionalBrowserArguments =
                 "--renderer-process-limit=4 " +
-                "--js-flags=\"--max-old-space-size=256 --expose-gc\" " +
                 "--disable-gpu-shader-disk-cache " +
                 "--disable-background-networking " +
                 "--disable-component-update " +
@@ -69,12 +69,23 @@ public class TabManager
                 "--disable-features=Translate,OptimizationHints,MediaRouter,CalculateNativeWinOcclusion"
         };
 
-        Environment = await CoreWebView2Environment.CreateAsync(null, userDataFolder, options);
-        _supervisor.Environment = Environment;
+        try
+        {
+            App.Log("Calling CoreWebView2Environment.CreateAsync...");
+            Environment = await CoreWebView2Environment.CreateAsync(null, userDataFolder, options);
+            _supervisor.Environment = Environment;
+            App.Log("CoreWebView2Environment.CreateAsync succeeded!");
+        }
+        catch (Exception ex)
+        {
+            App.Log($"CoreWebView2Environment.CreateAsync FAILED: {ex}");
+            throw;
+        }
     }
 
-    public async Task<FlyxTab> CreateTabAsync(string initialUrl = "flyx://newtab", bool selectNow = true)
+    public async Task<FlyxTab> CreateTabAsync(string initialUrl = "flyx://newtab", bool selectNow = true, System.Windows.Controls.Grid? container = null)
     {
+        App.Log($"CreateTabAsync: initialUrl={initialUrl}");
         await InitializeEnvironmentAsync();
 
         var tab = new FlyxTab
@@ -83,7 +94,9 @@ public class TabManager
             Title = initialUrl == "flyx://newtab" ? "Nowa karta" : "Ładowanie..."
         };
 
-        await SetupWebViewForTabAsync(tab);
+        App.Log("CreateTabAsync: SetupWebViewForTabAsync starting...");
+        await SetupWebViewForTabAsync(tab, container);
+        App.Log("CreateTabAsync: SetupWebViewForTabAsync finished!");
 
         Tabs.Add(tab);
         TabCreated?.Invoke(tab);
@@ -104,10 +117,33 @@ public class TabManager
         return tab;
     }
 
-    public async Task SetupWebViewForTabAsync(FlyxTab tab)
+    public async Task SetupWebViewForTabAsync(FlyxTab tab, System.Windows.Controls.Grid? container = null)
     {
+        App.Log("SetupWebViewForTabAsync: creating new WebView2...");
         var webView = new WebView2();
-        await webView.EnsureCoreWebView2Async(Environment);
+
+        if (container != null && !container.Children.Contains(webView))
+        {
+            container.Children.Add(webView);
+            App.Log("SetupWebViewForTabAsync: webView added to container visual tree");
+        }
+
+        webView.CoreWebView2InitializationCompleted += (s, e) =>
+        {
+            App.Log($"CoreWebView2InitializationCompleted: IsSuccess={e.IsSuccess}, Ex={e.InitializationException}");
+        };
+
+        try
+        {
+            App.Log("SetupWebViewForTabAsync: EnsureCoreWebView2Async starting...");
+            await webView.EnsureCoreWebView2Async(Environment);
+            App.Log("SetupWebViewForTabAsync: EnsureCoreWebView2Async completed successfully!");
+        }
+        catch (Exception ex)
+        {
+            App.Log($"SetupWebViewForTabAsync CATCH: {ex}");
+            throw;
+        }
 
         var core = webView.CoreWebView2;
 

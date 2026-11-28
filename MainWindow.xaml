@@ -6,7 +6,6 @@
         xmlns:models="clr-namespace:FlyxBrowser.Models"
         mc:Ignorable="d"
         Title="Flyx Browser"
-        Icon="Assets/flyx.ico"
         Height="780" Width="1240"
         MinHeight="500" MinWidth="750"
         WindowStartupLocation="CenterScreen"
@@ -39,7 +38,7 @@
 
             <!-- Brand Logo -->
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,10,0">
-                <Image Source="Assets/logo.png" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality">
+                <Image x:Name="BrandLogoImage" Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality">
                     <Image.Clip>
                         <RectangleGeometry Rect="0,0,24,24" RadiusX="6" RadiusY="6" />
                     </Image.Clip>
@@ -248,8 +247,10 @@
             <!-- Toast / Notification banner -->
             <Border x:Name="ToastBanner" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                     Margin="0,0,24,24" Background="#101928" BorderBrush="{StaticResource AccentCyanBrush}"
-                    BorderThickness="1" CornerRadius="10" Padding="14,10" Visibility="Collapsed"
-                    Effect="{DynamicResource {x:Static SystemColors.WindowFrameBrushKey}}">
+                    BorderThickness="1" CornerRadius="10" Padding="14,10" Visibility="Collapsed">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="Black" />
+                </Border.Effect>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="⚡ " FontSize="14" Foreground="{StaticResource AccentCyanBrush}" />
                     <TextBlock x:Name="ToastMessageText" Text="Operacja zakończona sukcesem" FontSize="12"
