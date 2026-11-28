@@ -37,6 +37,17 @@ public partial class MainWindow : Window
         _tabManager.ActiveTabChanged += OnActiveTabChanged;
         _tabManager.StatusNotice += ShowToast;
 
+        // Critical: add WebView2 to visual tree BEFORE EnsureCoreWebView2Async
+        _tabManager.WebViewNeedsParent += wv =>
+        {
+            if (!WebContainerGrid.Children.Contains(wv))
+            {
+                WebContainerGrid.Children.Add(wv);
+                wv.Visibility = Visibility.Collapsed;
+                App.Log("WebViewNeedsParent: WebView2 added to WebContainerGrid");
+            }
+        };
+
         // Hook keyboard shortcuts
         PreviewKeyDown += OnWindowKeyDown;
 
@@ -104,7 +115,7 @@ public partial class MainWindow : Window
         App.Log("OnWindowLoaded start");
         try
         {
-            await _tabManager.CreateTabAsync("flyx://newtab", selectNow: true, container: WebContainerGrid);
+            await _tabManager.CreateTabAsync("flyx://newtab", selectNow: true);
             UpdateEcoButtonText();
             App.Log("OnWindowLoaded finished successfully");
         }
@@ -122,9 +133,10 @@ public partial class MainWindow : Window
 
     private void OnTabCreated(FlyxTab tab)
     {
-        if (tab.WebView != null && !WebContainerGrid.Children.Contains(tab.WebView))
+        // WebView2 is already in WebContainerGrid (added via WebViewNeedsParent event).
+        // Just set initial visibility.
+        if (tab.WebView != null)
         {
-            WebContainerGrid.Children.Add(tab.WebView);
             tab.WebView.Visibility = tab.IsActive ? Visibility.Visible : Visibility.Collapsed;
         }
     }
@@ -368,6 +380,10 @@ public partial class MainWindow : Window
 
     private void OnToggleTaskManagerClicked(object sender, RoutedEventArgs e)
     {
+        // Close settings panel if open
+        if (SettingsPanel.Visibility == Visibility.Visible)
+            SettingsPanel.Visibility = Visibility.Collapsed;
+
         TaskManagerPanel.Visibility = TaskManagerPanel.Visibility == Visibility.Visible
             ? Visibility.Collapsed
             : Visibility.Visible;
@@ -376,6 +392,29 @@ public partial class MainWindow : Window
         {
             OnStatsTick(null, EventArgs.Empty);
         }
+    }
+
+    private void OnSettingsClicked(object sender, RoutedEventArgs e)
+    {
+        // Close task manager if open
+        if (TaskManagerPanel.Visibility == Visibility.Visible)
+            TaskManagerPanel.Visibility = Visibility.Collapsed;
+
+        SettingsPanel.Visibility = SettingsPanel.Visibility == Visibility.Visible
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+
+        if (SettingsPanel.Visibility == Visibility.Visible)
+        {
+            // Sync checkbox state
+            CyberThemeCheckBox.IsChecked = App.IsCyberTheme;
+        }
+    }
+
+    private void OnCyberThemeChanged(object sender, RoutedEventArgs e)
+    {
+        bool cyber = CyberThemeCheckBox.IsChecked == true;
+        App.SwitchTheme(cyber);
     }
 
     private void OnTrimProcessClicked(object sender, RoutedEventArgs e)

@@ -3,95 +3,82 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <!-- Color Palette -->
-        <Color x:Key="BgPrimaryColor">#0b0f17</Color>
-        <Color x:Key="BgSecondaryColor">#131a26</Color>
-        <Color x:Key="BgCardColor">#1a2333</Color>
-        <Color x:Key="BgHoverColor">#222f44</Color>
-        <Color x:Key="AccentCyanColor">#00f2fe</Color>
-        <Color x:Key="AccentGreenColor">#00ff87</Color>
-        <Color x:Key="AccentRedColor">#ff4b5c</Color>
-        <Color x:Key="TextMainColor">#f1f5f9</Color>
-        <Color x:Key="TextMutedColor">#8a9ba8</Color>
-        <Color x:Key="BorderSubtleColor">#202c3e</Color>
+        <!-- Theme colors are merged at runtime by App.xaml.cs (Minimal or CyberDark) -->
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Active theme — swapped by App.SwitchTheme() -->
+                <ResourceDictionary x:Name="ActiveTheme" Source="Themes/Minimal.xaml" />
+            </ResourceDictionary.MergedDictionaries>
 
-        <SolidColorBrush x:Key="BgPrimaryBrush" Color="{StaticResource BgPrimaryColor}" />
-        <SolidColorBrush x:Key="BgSecondaryBrush" Color="{StaticResource BgSecondaryColor}" />
-        <SolidColorBrush x:Key="BgCardBrush" Color="{StaticResource BgCardColor}" />
-        <SolidColorBrush x:Key="BgHoverBrush" Color="{StaticResource BgHoverColor}" />
-        <SolidColorBrush x:Key="AccentCyanBrush" Color="{StaticResource AccentCyanColor}" />
-        <SolidColorBrush x:Key="AccentGreenBrush" Color="{StaticResource AccentGreenColor}" />
-        <SolidColorBrush x:Key="AccentRedBrush" Color="{StaticResource AccentRedColor}" />
-        <SolidColorBrush x:Key="TextMainBrush" Color="{StaticResource TextMainColor}" />
-        <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
-        <SolidColorBrush x:Key="BorderSubtleBrush" Color="{StaticResource BorderSubtleColor}" />
+            <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
-        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+            <!-- Base Button Style -->
+            <Style x:Key="FlyxButton" TargetType="Button">
+                <Setter Property="Background"   Value="{DynamicResource BgCardBrush}" />
+                <Setter Property="Foreground"   Value="{DynamicResource TextMainBrush}" />
+                <Setter Property="BorderBrush"  Value="{DynamicResource BorderSubtleBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding"      Value="10,6" />
+                <Setter Property="FontWeight"   Value="SemiBold" />
+                <Setter Property="FontSize"     Value="12" />
+                <Setter Property="Cursor"       Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="border"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="6"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="border" Property="Background" Value="{DynamicResource BgHoverBrush}" />
+                                    <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource AccentCyanBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="border" Property="Background" Value="{DynamicResource BgHoverBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.4" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
 
-        <!-- Base Button Style -->
-        <Style x:Key="FlyxButton" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource BgCardBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource TextMainBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="10,6" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="{StaticResource BgHoverBrush}" />
-                                <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource AccentCyanBrush}" />
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#172233" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.4" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- IconButton Style -->
-        <Style x:Key="FlyxIconButton" TargetType="Button">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Padding" Value="6" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}"
-                                CornerRadius="6"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="{StaticResource BgHoverBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource TextMainBrush}" />
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#25344d" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+            <!-- IconButton Style -->
+            <Style x:Key="FlyxIconButton" TargetType="Button">
+                <Setter Property="Background"      Value="Transparent" />
+                <Setter Property="Foreground"      Value="{DynamicResource TextMutedBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding"         Value="6" />
+                <Setter Property="Cursor"          Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="border"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="6"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="border" Property="Background" Value="{DynamicResource BgHoverBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextMainBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="border" Property="Background" Value="{DynamicResource BgHoverBrush}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

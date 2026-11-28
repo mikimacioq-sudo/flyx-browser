@@ -29,6 +29,12 @@ public class TabManager
     public event Action<FlyxTab>? TabWebViewRecreated;
     public event Action<string>? StatusNotice;
 
+    /// <summary>
+    /// Raised synchronously (on UI thread) just before EnsureCoreWebView2Async is called.
+    /// MainWindow subscribes and adds the WebView2 to the visual tree.
+    /// </summary>
+    public event Action<Microsoft.Web.WebView2.Wpf.WebView2>? WebViewNeedsParent;
+
     public TabManager(FlyxShield shield, ProcessSupervisor supervisor)
     {
         _shield = shield;
@@ -83,7 +89,7 @@ public class TabManager
         }
     }
 
-    public async Task<FlyxTab> CreateTabAsync(string initialUrl = "flyx://newtab", bool selectNow = true, System.Windows.Controls.Grid? container = null)
+    public async Task<FlyxTab> CreateTabAsync(string initialUrl = "flyx://newtab", bool selectNow = true)
     {
         App.Log($"CreateTabAsync: initialUrl={initialUrl}");
         await InitializeEnvironmentAsync();
@@ -95,7 +101,7 @@ public class TabManager
         };
 
         App.Log("CreateTabAsync: SetupWebViewForTabAsync starting...");
-        await SetupWebViewForTabAsync(tab, container);
+        await SetupWebViewForTabAsync(tab);
         App.Log("CreateTabAsync: SetupWebViewForTabAsync finished!");
 
         Tabs.Add(tab);
@@ -117,16 +123,15 @@ public class TabManager
         return tab;
     }
 
-    public async Task SetupWebViewForTabAsync(FlyxTab tab, System.Windows.Controls.Grid? container = null)
+    public async Task SetupWebViewForTabAsync(FlyxTab tab)
     {
         App.Log("SetupWebViewForTabAsync: creating new WebView2...");
         var webView = new WebView2();
 
-        if (container != null && !container.Children.Contains(webView))
-        {
-            container.Children.Add(webView);
-            App.Log("SetupWebViewForTabAsync: webView added to container visual tree");
-        }
+        // Raise event BEFORE EnsureCoreWebView2Async so MainWindow adds it to the visual tree first.
+        // This is REQUIRED for WebView2 to initialize correctly in WPF.
+        WebViewNeedsParent?.Invoke(webView);
+        App.Log("SetupWebViewForTabAsync: WebViewNeedsParent event raised - control must be in visual tree now");
 
         webView.CoreWebView2InitializationCompleted += (s, e) =>
         {

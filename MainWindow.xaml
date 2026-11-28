@@ -9,8 +9,8 @@
         Height="780" Width="1240"
         MinHeight="500" MinWidth="750"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource BgPrimaryBrush}"
-        Foreground="{StaticResource TextMainBrush}"
+        Background="{DynamicResource BgPrimaryBrush}"
+        Foreground="{DynamicResource TextMainBrush}"
         WindowStyle="None">
 
     <WindowChrome.WindowChrome>
@@ -20,16 +20,16 @@
                       CornerRadius="0" />
     </WindowChrome.WindowChrome>
 
-    <Grid Background="{StaticResource BgPrimaryBrush}">
+    <Grid Background="{DynamicResource BgPrimaryBrush}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="42" /> <!-- Titlebar & Tabs -->
-            <RowDefinition Height="46" /> <!-- Nav & Omnibox -->
-            <RowDefinition Height="*" />  <!-- Main Web Area & Task Manager -->
-            <RowDefinition Height="26" /> <!-- Status Bar -->
+            <RowDefinition Height="42" />  <!-- Titlebar & Tabs -->
+            <RowDefinition Height="46" />  <!-- Nav & Omnibox -->
+            <RowDefinition Height="*" />   <!-- Main Web Area & Panels -->
+            <RowDefinition Height="26" />  <!-- Status Bar -->
         </Grid.RowDefinitions>
 
         <!-- ================= ROW 0: TITLEBAR & TABS ================= -->
-        <Grid Grid.Row="0" Background="#080c13" MouseDown="OnTitleBarMouseDown">
+        <Grid Grid.Row="0" Background="{DynamicResource TitleBarBrush}" MouseDown="OnTitleBarMouseDown">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -43,7 +43,7 @@
                         <RectangleGeometry Rect="0,0,24,24" RadiusX="6" RadiusY="6" />
                     </Image.Clip>
                 </Image>
-                <TextBlock Text="FLYX" FontWeight="Black" FontSize="14" Foreground="{StaticResource AccentCyanBrush}"
+                <TextBlock Text="FLYX" FontWeight="Black" FontSize="14" Foreground="{DynamicResource AccentCyanBrush}"
                            VerticalAlignment="Center" Margin="8,0,12,0" />
             </StackPanel>
 
@@ -63,13 +63,13 @@
                                         Cursor="Hand" MouseDown="OnTabClicked">
                                     <Border.Style>
                                         <Style TargetType="Border">
-                                            <Setter Property="Background" Value="#101724" />
-                                            <Setter Property="BorderBrush" Value="#1d283c" />
-                                            <Setter Property="BorderThickness" Value="1,1,1,0" />
+                                            <Setter Property="Background"       Value="{DynamicResource BgCardBrush}" />
+                                            <Setter Property="BorderBrush"      Value="{DynamicResource BorderSubtleBrush}" />
+                                            <Setter Property="BorderThickness"  Value="1,1,1,0" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                                    <Setter Property="Background" Value="{StaticResource BgSecondaryBrush}" />
-                                                    <Setter Property="BorderBrush" Value="{StaticResource AccentCyanBrush}" />
+                                                    <Setter Property="Background"  Value="{DynamicResource BgSecondaryBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentCyanBrush}" />
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding IsHibernated}" Value="True">
                                                     <Setter Property="Opacity" Value="0.65" />
@@ -80,23 +80,24 @@
 
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <!-- Sleep Badge -->
-                                        <Border x:Name="SleepBadge" Background="#1c2c3e" CornerRadius="4" Padding="3,1" Margin="0,0,6,0"
+                                        <Border x:Name="SleepBadge" Background="{DynamicResource BgCardBrush}"
+                                                CornerRadius="4" Padding="3,1" Margin="0,0,6,0"
                                                 Visibility="{Binding IsHibernated, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
-                                            <TextBlock Text="💤 0 MB" FontSize="9" FontWeight="Bold" Foreground="{StaticResource AccentGreenBrush}" />
+                                            <TextBlock Text="💤 0 MB" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentGreenBrush}" />
                                         </Border>
 
                                         <!-- Audio Playing Badge -->
-                                        <TextBlock Text="🔊 " FontSize="11" Foreground="{StaticResource AccentCyanBrush}"
+                                        <TextBlock Text="🔊 " FontSize="11" Foreground="{DynamicResource AccentCyanBrush}"
                                                    Visibility="{Binding IsAudioPlaying, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}" />
 
                                         <!-- Title -->
                                         <TextBlock Text="{Binding Title}" MaxWidth="150" TextTrimming="CharacterEllipsis"
-                                                   FontSize="12" Foreground="{StaticResource TextMainBrush}" VerticalAlignment="Center" />
+                                                   FontSize="12" Foreground="{DynamicResource TextMainBrush}" VerticalAlignment="Center" />
 
                                         <!-- Close Button -->
                                         <Button Style="{StaticResource FlyxIconButton}" Margin="8,0,0,0" Width="18" Height="18" Padding="0"
                                                 Click="OnCloseTabClicked" ToolTip="Zamknij kartę (Ctrl+W)">
-                                            <TextBlock Text="✕" FontSize="10" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" />
+                                            <TextBlock Text="✕" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" />
                                         </Button>
                                     </StackPanel>
                                 </Border>
@@ -106,51 +107,60 @@
 
                     <!-- New Tab Button -->
                     <Button Style="{StaticResource FlyxIconButton}" Width="28" Height="28" Margin="4,0,0,4"
-                            Click="OnNewTabClicked" ToolTip="Nowa karta (Ctrl+T)">
-                        <TextBlock Text="+" FontSize="16" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" />
+                            Click="OnNewTabClicked" ToolTip="Nowa karta (Ctrl+T)"
+                            WindowChrome.IsHitTestVisibleInChrome="True">
+                        <TextBlock Text="+" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource AccentCyanBrush}" />
                     </Button>
                 </StackPanel>
             </ScrollViewer>
 
             <!-- Window Right Controls -->
-            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,0,6,0">
-                <!-- Live Resource Pill (Click to open Task Manager) -->
-                <Border Background="#141d2a" BorderBrush="#24334a" BorderThickness="1" CornerRadius="12"
-                        Padding="8,4" Margin="0,0,10,0" Cursor="Hand" MouseDown="OnToggleTaskManagerClicked"
-                        ToolTip="Kliknij, aby otworzyć Menedżer Procesów Flyx (Ctrl+Shift+E)">
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                        WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,0,6,0">
+                <!-- Live Resource Pill -->
+                <Border Background="{DynamicResource BgCardBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        BorderThickness="1" CornerRadius="12" Padding="8,4" Margin="0,0,10,0"
+                        Cursor="Hand" MouseDown="OnToggleTaskManagerClicked"
+                        ToolTip="Kliknij, aby otworzyć Menedżer Procesów (Ctrl+Shift+E)">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="⚡ " FontSize="11" Foreground="{StaticResource AccentCyanBrush}" />
-                        <TextBlock x:Name="LiveRamText" Text="-- MB" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextMainBrush}" />
-                        <TextBlock Text=" | " FontSize="11" Foreground="#324765" />
-                        <TextBlock x:Name="LiveCpuText" Text="--% CPU" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                        <TextBlock Text=" | " FontSize="11" Foreground="#324765" />
-                        <TextBlock x:Name="LiveEcoModeText" Text="🌿 Eco" FontSize="11" Foreground="{StaticResource AccentGreenBrush}" />
+                        <TextBlock Text="⚡ " FontSize="11" Foreground="{DynamicResource AccentCyanBrush}" />
+                        <TextBlock x:Name="LiveRamText" Text="-- MB" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextMainBrush}" />
+                        <TextBlock Text=" | " FontSize="11" Foreground="{DynamicResource BorderSubtleBrush}" />
+                        <TextBlock x:Name="LiveCpuText" Text="--% CPU" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text=" | " FontSize="11" Foreground="{DynamicResource BorderSubtleBrush}" />
+                        <TextBlock x:Name="LiveEcoModeText" Text="🌿 Eco" FontSize="11" Foreground="{DynamicResource AccentGreenBrush}" />
                     </StackPanel>
                 </Border>
 
-                <!-- Clean Memory Quick Button -->
+                <!-- Clean Memory -->
                 <Button Style="{StaticResource FlyxIconButton}" Width="30" Height="30" Click="OnDeepCleanClicked"
-                        ToolTip="Natychmiast oczyść nieużywany RAM (Ctrl+M)">
+                        ToolTip="Oczyść nieużywany RAM (Ctrl+M)">
                     <TextBlock Text="🧹" FontSize="13" />
                 </Button>
 
-                <!-- Sleep Inactive Tabs Quick Button -->
+                <!-- Sleep Inactive -->
                 <Button Style="{StaticResource FlyxIconButton}" Width="30" Height="30" Click="OnSleepInactiveClicked"
-                        ToolTip="Uśpij wszystkie nieaktywne karty (0 MB RAM)">
+                        ToolTip="Uśpij nieaktywne karty (0 MB RAM)">
                     <TextBlock Text="💤" FontSize="13" />
                 </Button>
 
-                <!-- Window Minimize -->
+                <!-- Settings -->
+                <Button Style="{StaticResource FlyxIconButton}" Width="30" Height="30" Click="OnSettingsClicked"
+                        ToolTip="Ustawienia">
+                    <TextBlock Text="⚙️" FontSize="13" />
+                </Button>
+
+                <!-- Minimize -->
                 <Button Style="{StaticResource FlyxIconButton}" Width="32" Height="30" Click="OnMinimizeClicked">
                     <TextBlock Text="―" FontSize="10" />
                 </Button>
 
-                <!-- Window Maximize -->
+                <!-- Maximize -->
                 <Button Style="{StaticResource FlyxIconButton}" Width="32" Height="30" Click="OnMaximizeClicked">
                     <TextBlock x:Name="MaximizeIcon" Text="▢" FontSize="12" />
                 </Button>
 
-                <!-- Window Close -->
+                <!-- Close -->
                 <Button Style="{StaticResource FlyxIconButton}" Width="32" Height="30" Click="OnAppCloseClicked">
                     <TextBlock Text="✕" FontSize="12" />
                 </Button>
@@ -158,7 +168,7 @@
         </Grid>
 
         <!-- ================= ROW 1: NAVIGATION & OMNIBOX ================= -->
-        <Grid Grid.Row="1" Background="{StaticResource BgSecondaryBrush}" Margin="0,0,0,1">
+        <Grid Grid.Row="1" Background="{DynamicResource BgSecondaryBrush}" Margin="0,0,0,1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -182,7 +192,7 @@
             </StackPanel>
 
             <!-- Omnibox (Address Bar) -->
-            <Border Grid.Column="1" Background="#0b1019" BorderBrush="{StaticResource BorderSubtleBrush}"
+            <Border Grid.Column="1" Background="{DynamicResource BgCardBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
                     BorderThickness="1" CornerRadius="18" Height="34" Margin="6,0,6,0" Padding="8,0,8,0">
                 <Grid VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>
@@ -191,47 +201,48 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- Shield Badge in URL bar -->
-                    <Border Grid.Column="0" Background="#162334" CornerRadius="10" Padding="6,2" Margin="0,0,8,0"
+                    <!-- Shield Badge -->
+                    <Border Grid.Column="0" Background="{DynamicResource BgSecondaryBrush}" CornerRadius="10" Padding="6,2" Margin="0,0,8,0"
                             ToolTip="Flyx Shield: zablokowane zapytania śledzące">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="🛡️ " FontSize="10" />
-                            <TextBlock x:Name="ShieldCounterText" Text="0" FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" />
+                            <TextBlock x:Name="ShieldCounterText" Text="0" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentCyanBrush}" />
                         </StackPanel>
                     </Border>
 
                     <!-- URL Input -->
-                    <TextBox Grid.Column="1" x:Name="UrlTextBox" Background="Transparent" Foreground="{StaticResource TextMainBrush}"
+                    <TextBox Grid.Column="1" x:Name="UrlTextBox" Background="Transparent" Foreground="{DynamicResource TextMainBrush}"
                              BorderThickness="0" FontSize="13" VerticalAlignment="Center"
-                             KeyDown="OnUrlKeyDown" SelectionBrush="{StaticResource AccentCyanBrush}" />
+                             KeyDown="OnUrlKeyDown" SelectionBrush="{DynamicResource AccentCyanBrush}" />
 
                     <!-- Go button -->
                     <Button Grid.Column="2" Style="{StaticResource FlyxIconButton}" Width="26" Height="26" Click="OnGoClicked" ToolTip="Przejdź">
-                        <TextBlock Text="➔" FontSize="13" Foreground="{StaticResource AccentCyanBrush}" />
+                        <TextBlock Text="➔" FontSize="13" Foreground="{DynamicResource AccentCyanBrush}" />
                     </Button>
                 </Grid>
             </Border>
 
             <!-- Toolbar Action Buttons -->
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,12,0">
-                <!-- Flyx Shield Toggle -->
+                <!-- Shield Toggle -->
                 <Button Style="{StaticResource FlyxButton}" Margin="0,0,6,0" Click="OnToggleShieldClicked" x:Name="ShieldToggleButton"
                         ToolTip="Włącz/Wyłącz Flyx Shield (AdBlock)">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="🛡️ Shield: " FontSize="11" />
-                        <TextBlock x:Name="ShieldStatusLabel" Text="ON" FontWeight="Bold" Foreground="{StaticResource AccentGreenBrush}" FontSize="11" />
+                        <TextBlock x:Name="ShieldStatusLabel" Text="ON" FontWeight="Bold" Foreground="{DynamicResource AccentGreenBrush}" FontSize="11" />
                     </StackPanel>
                 </Button>
 
-                <!-- Eco Mode Switcher -->
+                <!-- Eco Mode -->
                 <Button Style="{StaticResource FlyxButton}" Margin="0,0,6,0" Click="OnCycleEcoModeClicked" x:Name="EcoModeButton"
-                        ToolTip="Przełącz profil energetyczny (Zrównoważony / Ultra-Eco / Wydajność)">
+                        ToolTip="Przełącz profil energetyczny">
                     <TextBlock x:Name="EcoButtonText" Text="🌿 Zrównoważony" FontSize="11" />
                 </Button>
 
-                <!-- Task Manager Toggle -->
-                <Button Style="{StaticResource FlyxButton}" Click="OnToggleTaskManagerClicked" Background="{StaticResource AccentCyanBrush}"
-                        Foreground="#080c13" ToolTip="Otwórz Menedżer Procesów i Pamięci (Ctrl+Shift+E)">
+                <!-- Task Manager -->
+                <Button Style="{StaticResource FlyxButton}" Click="OnToggleTaskManagerClicked"
+                        Background="{DynamicResource AccentCyanBrush}" Foreground="{DynamicResource BgPrimaryBrush}"
+                        ToolTip="Menedżer Procesów (Ctrl+Shift+E)">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="📊 Procesy" FontWeight="Bold" FontSize="11" />
                     </StackPanel>
@@ -239,47 +250,48 @@
             </StackPanel>
         </Grid>
 
-        <!-- ================= ROW 2: MAIN CONTENT & TASK MANAGER OVERLAY ================= -->
+        <!-- ================= ROW 2: MAIN CONTENT & PANELS ================= -->
         <Grid Grid.Row="2">
             <!-- Active WebViews Container -->
             <Grid x:Name="WebContainerGrid" />
 
-            <!-- Toast / Notification banner -->
+            <!-- Toast / Notification -->
             <Border x:Name="ToastBanner" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                    Margin="0,0,24,24" Background="#101928" BorderBrush="{StaticResource AccentCyanBrush}"
+                    Margin="0,0,24,24" Background="{DynamicResource BgCardBrush}"
+                    BorderBrush="{DynamicResource AccentCyanBrush}"
                     BorderThickness="1" CornerRadius="10" Padding="14,10" Visibility="Collapsed">
                 <Border.Effect>
-                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" Color="Black" />
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.3" Color="Black" />
                 </Border.Effect>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="⚡ " FontSize="14" Foreground="{StaticResource AccentCyanBrush}" />
+                    <TextBlock Text="⚡ " FontSize="14" Foreground="{DynamicResource AccentCyanBrush}" />
                     <TextBlock x:Name="ToastMessageText" Text="Operacja zakończona sukcesem" FontSize="12"
-                               Foreground="{StaticResource TextMainBrush}" FontWeight="SemiBold" />
+                               Foreground="{DynamicResource TextMainBrush}" FontWeight="SemiBold" />
                 </StackPanel>
             </Border>
 
-            <!-- ================= FLYX TASK MANAGER SIDE PANEL ================= -->
+            <!-- TASK MANAGER SIDE PANEL -->
             <Border x:Name="TaskManagerPanel" Width="440" HorizontalAlignment="Right"
-                    Background="{StaticResource BgSecondaryBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
+                    Background="{DynamicResource BgSecondaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
                     BorderThickness="1,0,0,0" Visibility="Collapsed">
                 <Grid Margin="16">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" /> <!-- Header -->
-                        <RowDefinition Height="Auto" /> <!-- Summary Cards -->
-                        <RowDefinition Height="Auto" /> <!-- Action Toolbar -->
-                        <RowDefinition Height="*" />    <!-- Process List -->
-                        <RowDefinition Height="Auto" /> <!-- Eco Configuration -->
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- Task Manager Header -->
+                    <!-- Header -->
                     <Grid Grid.Row="0" Margin="0,0,0,14">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="⚡ Menedżer Zadań Flyx" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextMainBrush}" />
-                            <TextBlock Text="Precyzyjna kontrola procesów i pamięci" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                            <TextBlock Text="⚡ Menedżer Zadań Flyx" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextMainBrush}" />
+                            <TextBlock Text="Precyzyjna kontrola procesów i pamięci" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
                         </StackPanel>
                         <Button Grid.Column="1" Style="{StaticResource FlyxIconButton}" Click="OnToggleTaskManagerClicked" Width="26" Height="26">
                             <TextBlock Text="✕" FontSize="13" />
@@ -297,35 +309,31 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <!-- Card 1: RAM Total -->
-                        <Border Grid.Row="0" Grid.Column="0" Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="10" Margin="0,0,4,6">
+                        <Border Grid.Row="0" Grid.Column="0" Background="{DynamicResource BgCardBrush}" CornerRadius="8" Padding="10" Margin="0,0,4,6">
                             <StackPanel>
-                                <TextBlock Text="CAŁKOWITY RAM" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
-                                <TextBlock x:Name="TmTotalRamText" Text="0 MB" FontSize="18" FontWeight="Black" Foreground="{StaticResource AccentCyanBrush}" />
+                                <TextBlock Text="CAŁKOWITY RAM" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock x:Name="TmTotalRamText" Text="0 MB" FontSize="18" FontWeight="Black" Foreground="{DynamicResource AccentCyanBrush}" />
                             </StackPanel>
                         </Border>
 
-                        <!-- Card 2: CPU Total -->
-                        <Border Grid.Row="0" Grid.Column="1" Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="10" Margin="4,0,0,6">
+                        <Border Grid.Row="0" Grid.Column="1" Background="{DynamicResource BgCardBrush}" CornerRadius="8" Padding="10" Margin="4,0,0,6">
                             <StackPanel>
-                                <TextBlock Text="UŻYCIE CPU" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
-                                <TextBlock x:Name="TmTotalCpuText" Text="0.0%" FontSize="18" FontWeight="Black" Foreground="{StaticResource AccentGreenBrush}" />
+                                <TextBlock Text="UŻYCIE CPU" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock x:Name="TmTotalCpuText" Text="0.0%" FontSize="18" FontWeight="Black" Foreground="{DynamicResource AccentGreenBrush}" />
                             </StackPanel>
                         </Border>
 
-                        <!-- Card 3: Saved vs Chrome -->
-                        <Border Grid.Row="1" Grid.Column="0" Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="10" Margin="0,0,4,0">
+                        <Border Grid.Row="1" Grid.Column="0" Background="{DynamicResource BgCardBrush}" CornerRadius="8" Padding="10" Margin="0,0,4,0">
                             <StackPanel>
-                                <TextBlock Text="OSZCZĘDNOŚĆ RAM" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
-                                <TextBlock x:Name="TmSavingsText" Text="~65%" FontSize="16" FontWeight="Bold" Foreground="{StaticResource AccentGreenBrush}" />
+                                <TextBlock Text="OSZCZĘDNOŚĆ RAM" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock x:Name="TmSavingsText" Text="~65%" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource AccentGreenBrush}" />
                             </StackPanel>
                         </Border>
 
-                        <!-- Card 4: Blocked Trackers -->
-                        <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="10" Margin="4,0,0,0">
+                        <Border Grid.Row="1" Grid.Column="1" Background="{DynamicResource BgCardBrush}" CornerRadius="8" Padding="10" Margin="4,0,0,0">
                             <StackPanel>
-                                <TextBlock Text="ZABLOKOWANY BLOAT" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
-                                <TextBlock x:Name="TmBlockedText" Text="0 req" FontSize="16" FontWeight="Bold" Foreground="{StaticResource AccentCyanBrush}" />
+                                <TextBlock Text="ZABLOKOWANY BLOAT" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                                <TextBlock x:Name="TmBlockedText" Text="0 req" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource AccentCyanBrush}" />
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -333,54 +341,50 @@
                     <!-- Actions Toolbar -->
                     <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10">
                         <Button Style="{StaticResource FlyxButton}" Margin="0,0,6,0" Click="OnDeepCleanClicked">
-                            <TextBlock Text="🧹 Oczyść Cały RAM" />
+                            <TextBlock Text="🧹 Oczyść RAM" />
                         </Button>
                         <Button Style="{StaticResource FlyxButton}" Margin="0,0,6,0" Click="OnSleepInactiveClicked">
                             <TextBlock Text="💤 Uśpij Nieaktywne" />
                         </Button>
                     </StackPanel>
 
-                    <!-- Process List Table -->
-                    <Border Grid.Row="3" Background="{StaticResource BgPrimaryBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
+                    <!-- Process List -->
+                    <Border Grid.Row="3" Background="{DynamicResource BgPrimaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
                             BorderThickness="1" CornerRadius="8" Padding="6">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <ItemsControl x:Name="ProcessList">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type models:ProcessInfoItem}">
-                                        <Border Background="{StaticResource BgCardBrush}" CornerRadius="6" Padding="8,6" Margin="0,0,0,6">
+                                        <Border Background="{DynamicResource BgCardBrush}" CornerRadius="6" Padding="8,6" Margin="0,0,0,6">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-
-                                                <!-- Process Info -->
                                                 <StackPanel Grid.Column="0">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="12" Foreground="{StaticResource TextMainBrush}" />
-                                                        <TextBlock Text=" (PID " FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
-                                                        <TextBlock Text="{Binding Pid}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
-                                                        <TextBlock Text=")" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+                                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource TextMainBrush}" />
+                                                        <TextBlock Text=" (PID " FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                                        <TextBlock Text="{Binding Pid}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                                        <TextBlock Text=")" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
                                                     </StackPanel>
-                                                    <TextBlock Text="{Binding TabTitle}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" MaxWidth="240" />
+                                                    <TextBlock Text="{Binding TabTitle}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" MaxWidth="240" />
                                                     <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                                        <TextBlock Text="{Binding MemoryMb, StringFormat='{}{0:F1} MB'}" FontWeight="Bold" FontSize="11" Foreground="{StaticResource AccentCyanBrush}" />
-                                                        <TextBlock Text=" RAM  •  " FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
-                                                        <TextBlock Text="{Binding CpuPercent, StringFormat='{}{0:F1}%'}" FontSize="11" Foreground="{StaticResource AccentGreenBrush}" />
-                                                        <TextBlock Text=" CPU  •  " FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
-                                                        <TextBlock Text="{Binding Status}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+                                                        <TextBlock Text="{Binding MemoryMb, StringFormat='{}{0:F1} MB'}" FontWeight="Bold" FontSize="11" Foreground="{DynamicResource AccentCyanBrush}" />
+                                                        <TextBlock Text=" RAM  •  " FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                                        <TextBlock Text="{Binding CpuPercent, StringFormat='{}{0:F1}%'}" FontSize="11" Foreground="{DynamicResource AccentGreenBrush}" />
+                                                        <TextBlock Text=" CPU  •  " FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                                                        <TextBlock Text="{Binding Status}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
                                                     </StackPanel>
                                                 </StackPanel>
-
-                                                <!-- Action Buttons per Process -->
                                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                                     <Button Style="{StaticResource FlyxIconButton}" Padding="4" Tag="{Binding}" Click="OnTrimProcessClicked"
-                                                            ToolTip="Opróżnij pamięć podręczną (Trim Working Set)">
+                                                            ToolTip="Trim Working Set">
                                                         <TextBlock Text="⚡" FontSize="12" />
                                                     </Button>
                                                     <Button Style="{StaticResource FlyxIconButton}" Padding="4" Tag="{Binding}" Click="OnKillProcessClicked"
-                                                            ToolTip="Zabij ten proces">
-                                                        <TextBlock Text="🛑" FontSize="12" Foreground="{StaticResource AccentRedBrush}" />
+                                                            ToolTip="Zabij proces">
+                                                        <TextBlock Text="🛑" FontSize="12" Foreground="{DynamicResource AccentRedBrush}" />
                                                     </Button>
                                                 </StackPanel>
                                             </Grid>
@@ -391,13 +395,78 @@
                         </ScrollViewer>
                     </Border>
 
-                    <!-- Eco Configuration at bottom -->
-                    <Border Grid.Row="4" Margin="0,10,0,0" Background="{StaticResource BgCardBrush}" CornerRadius="8" Padding="10">
+                    <!-- Eco Config -->
+                    <Border Grid.Row="4" Margin="0,10,0,0" Background="{DynamicResource BgCardBrush}" CornerRadius="8" Padding="10">
                         <StackPanel>
-                            <TextBlock Text="POLITYKA ZASOBÓW FLYX" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,6" />
-                            <TextBlock Text="• Uśpione karty nie obciążają pamięci operacyjnej (0 MB)." FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                            <TextBlock Text="• Skrypty śledzące i reklamy są odcinane na poziomie sieci." FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                            <TextBlock Text="• Silnik używa dedykowanej puli procesów o zredukowanym buforze V8." FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                            <TextBlock Text="POLITYKA ZASOBÓW FLYX" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,6" />
+                            <TextBlock Text="• Uśpione karty nie obciążają pamięci operacyjnej (0 MB)." FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="• Skrypty śledzące i reklamy są odcinane na poziomie sieci." FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="• Silnik używa dedykowanej puli procesów o zredukowanym buforze V8." FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- SETTINGS PANEL -->
+            <Border x:Name="SettingsPanel" Width="360" HorizontalAlignment="Right"
+                    Background="{DynamicResource BgSecondaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1,0,0,0" Visibility="Collapsed">
+                <Grid Margin="20">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Header -->
+                    <Grid Grid.Row="0" Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="⚙️ Ustawienia Flyx" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextMainBrush}" />
+                            <TextBlock Text="Personalizacja i konfiguracja" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Style="{StaticResource FlyxIconButton}" Click="OnSettingsClicked" Width="26" Height="26">
+                            <TextBlock Text="✕" FontSize="13" />
+                        </Button>
+                    </Grid>
+
+                    <!-- Section: Appearance -->
+                    <TextBlock Grid.Row="1" Text="WYGLĄD" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,10" />
+
+                    <!-- Theme Toggle -->
+                    <Border Grid.Row="2" Background="{DynamicResource BgCardBrush}" CornerRadius="8" Padding="14,12" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Tryb Cyber (Ciemny motyw)" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextMainBrush}" />
+                                <TextBlock Text="Ciemny neonowy interfejs zamiast domyślnego jasnego" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" x:Name="CyberThemeCheckBox"
+                                      VerticalAlignment="Center" Margin="12,0,0,0"
+                                      Checked="OnCyberThemeChanged" Unchecked="OnCyberThemeChanged" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Section: Privacy -->
+                    <TextBlock Grid.Row="3" Text="PRYWATNOŚĆ" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextMutedBrush}" Margin="0,8,0,10" />
+
+                    <!-- Version info -->
+                    <Border Grid.Row="5" Background="{DynamicResource BgCardBrush}" CornerRadius="8" Padding="12">
+                        <StackPanel>
+                            <TextBlock Text="Flyx Browser" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextMainBrush}" />
+                            <TextBlock Text="Wersja 1.0 • .NET 10 • WebView2" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="🔗 github.com/mikimacioq-sudo/flyx-browser" FontSize="11" Foreground="{DynamicResource AccentCyanBrush}" />
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -405,18 +474,20 @@
         </Grid>
 
         <!-- ================= ROW 3: STATUS BAR ================= -->
-        <Grid Grid.Row="3" Background="#070a0f">
+        <Grid Grid.Row="3" Background="{DynamicResource TitleBarBrush}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <TextBlock x:Name="StatusBarText" Grid.Column="0" Text="Flyx Browser gotowy • Ultra-Low Memory Mode aktywny"
-                       FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="12,0,0,0" />
+            <TextBlock x:Name="StatusBarText" Grid.Column="0"
+                       Text="Flyx Browser gotowy • Ultra-Low Memory Mode aktywny"
+                       FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                       VerticalAlignment="Center" Margin="12,0,0,0" />
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
-                <TextBlock Text="Skróty: Ctrl+T (Nowa) • Ctrl+W (Zamknij) • Ctrl+M (Oczyść RAM) • Ctrl+Shift+E (Menedżer)"
-                           FontSize="10" Foreground="#556980" />
+                <TextBlock Text="Ctrl+T (Nowa) • Ctrl+W (Zamknij) • Ctrl+M (RAM) • Ctrl+Shift+E (Menedżer)"
+                           FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
             </StackPanel>
         </Grid>
     </Grid>

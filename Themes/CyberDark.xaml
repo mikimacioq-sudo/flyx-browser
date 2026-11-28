@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- === FLYX BROWSER: CYBER DARK THEME === -->
+
+    <!-- Color Palette -->
+    <Color x:Key="BgPrimaryColor">#0b0f17</Color>
+    <Color x:Key="BgSecondaryColor">#131a26</Color>
+    <Color x:Key="BgCardColor">#1a2333</Color>
+    <Color x:Key="BgHoverColor">#222f44</Color>
+    <Color x:Key="AccentCyanColor">#00f2fe</Color>
+    <Color x:Key="AccentGreenColor">#00ff87</Color>
+    <Color x:Key="AccentRedColor">#ff4b5c</Color>
+    <Color x:Key="TextMainColor">#f1f5f9</Color>
+    <Color x:Key="TextMutedColor">#8a9ba8</Color>
+    <Color x:Key="BorderSubtleColor">#202c3e</Color>
+
+    <SolidColorBrush x:Key="BgPrimaryBrush"    Color="{StaticResource BgPrimaryColor}" />
+    <SolidColorBrush x:Key="BgSecondaryBrush"  Color="{StaticResource BgSecondaryColor}" />
+    <SolidColorBrush x:Key="BgCardBrush"       Color="{StaticResource BgCardColor}" />
+    <SolidColorBrush x:Key="BgHoverBrush"      Color="{StaticResource BgHoverColor}" />
+    <SolidColorBrush x:Key="AccentCyanBrush"   Color="{StaticResource AccentCyanColor}" />
+    <SolidColorBrush x:Key="AccentGreenBrush"  Color="{StaticResource AccentGreenColor}" />
+    <SolidColorBrush x:Key="AccentRedBrush"    Color="{StaticResource AccentRedColor}" />
+    <SolidColorBrush x:Key="TextMainBrush"     Color="{StaticResource TextMainColor}" />
+    <SolidColorBrush x:Key="TextMutedBrush"    Color="{StaticResource TextMutedColor}" />
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="{StaticResource BorderSubtleColor}" />
+
+    <!-- Titlebar background (dark) -->
+    <SolidColorBrush x:Key="TitleBarBrush"     Color="#080c13" />
+</ResourceDictionary>
